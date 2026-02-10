@@ -1,0 +1,15 @@
+{
+  "name": "cloud-native-reference-architecture-projects",
+  "version": "1.0.0",
+  "description": "Cloud native reference architecture with Mermaid diagram generation",
+  "scripts": {
+    "generate": "node generate-diagram.js",
+    "generate:arch": "node generate-diagram.js architecture-diagram.mmd diagrams/architecture-diagram.png",
+    "diagram": "./generate.sh"
+  },
+  "devDependencies": {
+    "@iconify-json/logos": "^1.2.10",
+    "@mermaid-js/mermaid-cli": "^11.12.0",
+    "puppeteer": "^24.37.2"
+  }
+}
