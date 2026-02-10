@@ -1,0 +1,58 @@
+stateDiagram-v2
+    [*] --> Initialize: JSON Input Received
+    
+    Initialize --> ValidateInput: Parse State Machine Contract
+    ValidateInput --> DynamicMap: Input Valid
+    ValidateInput --> Failed: Input Invalid
+    
+    state DynamicMap {
+        [*] --> EvaluatePipelines: From YAML Definition
+        
+        EvaluatePipelines --> CheckExecution: Determine Parallel vs Sequential
+        
+        state CheckExecution <<choice>>
+        CheckExecution --> ParallelExecution: Run in Parallel
+        CheckExecution --> SequentialExecution: Run Sequentially
+        
+        state ParallelExecution {
+            [*] --> Pipeline1
+            [*] --> Pipeline2
+            [*] --> Pipeline3
+            Pipeline1 --> [*]
+            Pipeline2 --> [*]
+            Pipeline3 --> [*]
+        }
+        
+        state SequentialExecution {
+            [*] --> FirstPipeline
+            FirstPipeline --> SecondPipeline: Success
+            SecondPipeline --> ThirdPipeline: Success
+            ThirdPipeline --> [*]
+            FirstPipeline --> [*]: Failure (Stop)
+            SecondPipeline --> [*]: Failure (Stop)
+        }
+        
+        ParallelExecution --> CheckResults
+        SequentialExecution --> CheckResults
+        
+        CheckResults --> [*]: All Tasks Complete
+    }
+    
+    DynamicMap --> ValidateReturnCodes: Check ECS Task Exit Codes
+    
+    state ValidateReturnCodes <<choice>>
+    ValidateReturnCodes --> Continue: All Return Codes Good
+    ValidateReturnCodes --> Failed: Any Task Failed
+    
+    Continue --> NextIteration: More Pipelines?
+    NextIteration --> DynamicMap: Yes
+    NextIteration --> Success: No
+    
+    Success --> [*]
+    Failed --> [*]
+    
+    note right of DynamicMap
+        Preserves dependencies
+        Stops on bad return code
+        Dynamic Map capability
+    end note

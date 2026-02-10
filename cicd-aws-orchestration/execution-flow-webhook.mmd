@@ -1,0 +1,46 @@
+sequenceDiagram
+    participant BB as Bitbucket Repo
+    participant APIG as API Gateway
+    participant L1 as Lambda<br/>(route-entrypoint)
+    participant SQS as SQS Queue
+    participant L2 as Lambda<br/>(bitbucket/webhook)
+    participant DDB as DynamoDB
+    participant SF as Step Functions
+
+    Note over BB: Developer commits<br/>YAML changes
+    BB->>APIG: Webhook Event<br/>(repo:change_ref)
+    
+    activate APIG
+    APIG->>L1: Invoke (Chalice)
+    activate L1
+    Note over L1: HMAC Verification
+    
+    L1->>SQS: Async Call<br/>(Send Message)
+    deactivate L1
+    APIG-->>BB: 200 OK
+    deactivate APIG
+    
+    activate SQS
+    SQS->>L2: Trigger Lambda
+    deactivate SQS
+    
+    activate L2
+    Note over L2: Context Object<br/>Determines module/function<br/>URI: */bitbucket/webhook
+    
+    Note over L2: Parse YAML Pipeline
+    L2->>L2: Generate JSON<br/>(State Machine Contract)
+    
+    Note over L2: Parse Values YAML
+    L2->>DDB: Replicate Changes
+    activate DDB
+    DDB-->>L2: Ack
+    deactivate DDB
+    
+    Note over L2: Generate ECS<br/>Task Definition<br/>(Dynamic per execution)
+    
+    L2->>SF: Start Execution<br/>(JSON Input + Task Def)
+    activate SF
+    deactivate L2
+    
+    Note over SF: State Machine Running<br/>(See state-machine diagram)
+    deactivate SF

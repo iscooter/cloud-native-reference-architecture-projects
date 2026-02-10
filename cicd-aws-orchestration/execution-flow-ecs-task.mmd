@@ -1,0 +1,62 @@
+sequenceDiagram
+    participant SF as Step Functions<br/>(Pipeline Iteration)
+    participant ECS as ECS Fargate Service
+    participant Task as ECS Task
+    participant Img as Container Registry
+    participant Entry as entrypoint.sh
+    participant Py as Python Binary
+    participant Ext as External Systems<br/>(Terraform/CDK/APIs)
+
+    SF->>ECS: Start Task<br/>(Dynamic Task Definition)
+    activate ECS
+    
+    ECS->>Task: Create Task Instance
+    activate Task
+    
+    Task->>Img: Pull Container Image
+    activate Img
+    Img-->>Task: Image Downloaded
+    deactivate Img
+    
+    Task->>Entry: Execute entrypoint.sh
+    activate Entry
+    
+    Entry->>Py: Execute Python Binary
+    activate Py
+    
+    Note over Py: Parse YAML<br/>Build Step Definition
+    
+    Py->>Py: Load Build Steps<br/>from YAML Spec
+    
+    loop For Each Build Step
+        Py->>Ext: Execute Script/Command
+        activate Ext
+        
+        Note over Ext: Could be:<br/>- Terraform apply<br/>- AWS CDK deploy<br/>- API calls<br/>- Database operations<br/>- Custom scripts
+        
+        Ext-->>Py: Return Code
+        deactivate Ext
+        
+        alt Return Code Success
+            Py->>Py: Continue to Next Step
+        else Return Code Failed
+            Py->>Entry: Exit with Error Code
+            Entry->>Task: Propagate Error
+            Task->>ECS: Task Failed
+            ECS->>SF: Bad Return Code
+            Note over SF: Stop Workflow<br/>(Preserve Dependencies)
+        end
+    end
+    
+    Py-->>Entry: Success (0)
+    deactivate Py
+    Entry-->>Task: Exit 0
+    deactivate Entry
+    
+    Task->>ECS: Task Complete (Success)
+    deactivate Task
+    
+    ECS->>SF: Good Return Code
+    deactivate ECS
+    
+    Note over SF: Continue to<br/>Next Pipeline or Complete

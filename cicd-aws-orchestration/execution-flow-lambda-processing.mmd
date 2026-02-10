@@ -1,0 +1,32 @@
+flowchart TD
+    Start([SQS Message Received])
+    Start --> Context[Context Object Inspection]
+    
+    Context --> Parse[Parse URI Pattern<br/>*/module/function]
+    Parse --> Route{Route to<br/>bitbucket/webhook}
+    
+    Route --> ParseYAML[Parse YAML Files]
+    
+    ParseYAML --> Pipeline[Parse Pipeline YAML]
+    ParseYAML --> Values[Parse Values YAML]
+    
+    Pipeline --> GenJSON[Generate JSON Structure<br/>State Machine Contract]
+    Values --> RepDDB[Replicate Changes to DynamoDB]
+    
+    GenJSON --> GenTask[Generate ECS Task Definition]
+    RepDDB --> GenTask
+    
+    GenTask --> TaskDetails[Dynamic Task Definition:<br/>- Container Image Reference<br/>- CPU/Memory Allocation<br/>- Target AWS Account]
+    
+    TaskDetails --> Complete{All Processing<br/>Complete?}
+    Complete -->|Yes| StartSF[Start Step Functions<br/>with JSON Input]
+    Complete -->|No| Error[Error Handler]
+    
+    StartSF --> End([Lambda Complete])
+    Error --> End
+    
+    style Start fill:#e1f5e1
+    style End fill:#ffe1e1
+    style GenJSON fill:#e1e5ff
+    style RepDDB fill:#e1e5ff
+    style StartSF fill:#fff5e1

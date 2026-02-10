@@ -1,0 +1,11 @@
+{
+  "theme": "default",
+  "themeVariables": {
+    "primaryColor": "#fff",
+    "primaryTextColor": "#000",
+    "primaryBorderColor": "#000",
+    "lineColor": "#000",
+    "secondaryColor": "#efefef",
+    "tertiaryColor": "#fff"
+  }
+}
