@@ -2,11 +2,11 @@
 
 # Simple script to generate Mermaid diagram with AWS logos
 
-DIAGRAM_FILE="${1:-architecture-diagram.mmd}"
-OUTPUT_FILE="${2:-diagrams/architecture-diagram.png}"
+DIAGRAM_FILE="${1:-cicd-aws-orchestration/cicd-aws-orchestration.mmd}"
+OUTPUT_FILE="${2:-cicd-aws-orchestration/diagrams/cicd-aws-orchestration.png}"
 
 # Ensure diagrams directory exists
-mkdir -p diagrams
+mkdir -p "$(dirname "$OUTPUT_FILE")"
 
 echo "🚀 Generating Mermaid diagram with AWS logos..."
 echo "   Input:  $DIAGRAM_FILE"

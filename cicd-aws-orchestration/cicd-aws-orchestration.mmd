@@ -1,0 +1,20 @@
+architecture-beta
+    group source(logos:bitbucket)[Source Control]
+    service repo(logos:bitbucket)[Bitbucket Repository] in source
+
+    group orchestration(logos:aws)[Platform]
+    service apigw(logos:aws-api-gateway)[API Gateway] in orchestration
+    group vpc_platform(logos:aws-vpc)[VPC] in orchestration
+    service lambda(logos:aws-lambda)[Lambda Function] in vpc_platform
+    service stepfn(logos:aws-step-functions)[Step Functions] in orchestration
+
+    group compute(logos:aws)[Client]
+    group vpc(logos:aws-vpc)[VPC] in compute
+    service fargate(logos:aws-fargate)[ECS Fargate Service] in vpc
+    service task(logos:aws-ecs)[ECS Task] in vpc
+
+    repo:R --> L:apigw
+    apigw:R --> L:lambda
+    lambda:R --> L:stepfn
+    stepfn:R --> L:fargate
+    fargate:R --> L:task
